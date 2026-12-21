@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../core/theme/app_spacing.dart';
 import '../../data/models/category.dart';
 import '../../logic/categories/categories_cubit.dart';
 import '../../logic/categories/categories_state.dart';
@@ -8,8 +9,31 @@ import '../../logic/products/products_cubit.dart';
 import '../../logic/products/products_state.dart';
 import 'product_grid_shimmer.dart';
 
-class CategoryChips extends StatelessWidget {
+class CategoryChips extends StatefulWidget {
   const CategoryChips({super.key});
+
+  @override
+  State<CategoryChips> createState() => _CategoryChipsState();
+}
+
+class _CategoryChipsState extends State<CategoryChips> {
+  static const String _allKey = '__all__';
+  final Map<String, GlobalKey> _chipKeys = <String, GlobalKey>{};
+
+  GlobalKey _keyFor(String id) => _chipKeys.putIfAbsent(id, () => GlobalKey());
+
+  void _scrollIntoView(String id) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final BuildContext? chipContext = _chipKeys[id]?.currentContext;
+      if (chipContext == null) return;
+      Scrollable.ensureVisible(
+        chipContext,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+        alignment: 0.5,
+      );
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -40,27 +64,40 @@ class CategoryChips extends StatelessWidget {
               height: 40,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
+                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
                 itemCount: categoriesState.categories.length + 1,
                 separatorBuilder: (BuildContext context, int index) =>
-                    const SizedBox(width: 8),
+                    const SizedBox(width: AppSpacing.sm),
                 itemBuilder: (BuildContext context, int index) {
                   if (index == 0) {
-                    return ChoiceChip(
-                      label: const Text('All'),
-                      selected: selected == null,
-                      onSelected: (_) =>
-                          context.read<ProductsCubit>().selectCategory(null),
+                    final bool isSelected = selected == null;
+                    return KeyedSubtree(
+                      key: _keyFor(_allKey),
+                      child: _CategoryChip(
+                        label: 'All',
+                        selected: isSelected,
+                        onSelected: () {
+                          context.read<ProductsCubit>().selectCategory(null);
+                          _scrollIntoView(_allKey);
+                        },
+                      ),
                     );
                   }
                   final Category category =
                       categoriesState.categories[index - 1];
-                  return ChoiceChip(
-                    label: Text(category.name),
-                    selected: selected == category.slug,
-                    onSelected: (_) => context
-                        .read<ProductsCubit>()
-                        .selectCategory(category.slug),
+                  final bool isSelected = selected == category.slug;
+                  return KeyedSubtree(
+                    key: _keyFor(category.slug),
+                    child: _CategoryChip(
+                      label: category.displayName,
+                      selected: isSelected,
+                      onSelected: () {
+                        context.read<ProductsCubit>().selectCategory(
+                          category.slug,
+                        );
+                        _scrollIntoView(category.slug);
+                      },
+                    ),
                   );
                 },
               ),
@@ -68,6 +105,37 @@ class CategoryChips extends StatelessWidget {
           },
         );
       },
+    );
+  }
+}
+
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final bool selected;
+  final VoidCallback onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final ColorScheme colorScheme = Theme.of(context).colorScheme;
+    return AnimatedDefaultTextStyle(
+      duration: const Duration(milliseconds: 200),
+      style: TextStyle(
+        color: selected
+            ? colorScheme.onPrimaryContainer
+            : colorScheme.onSurface,
+        fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+      ),
+      child: ChoiceChip(
+        label: Text(label),
+        selected: selected,
+        onSelected: (_) => onSelected(),
+      ),
     );
   }
 }
@@ -81,10 +149,10 @@ class _CategoryChipsShimmer extends StatelessWidget {
       height: 40,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
         itemCount: 5,
         separatorBuilder: (BuildContext context, int index) =>
-            const SizedBox(width: 8),
+            const SizedBox(width: AppSpacing.sm),
         itemBuilder: (BuildContext context, int index) => SizedBox(
           width: 70,
           height: 32,

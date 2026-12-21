@@ -42,13 +42,17 @@ class MiniShopApp extends StatelessWidget {
           ),
         ],
         child: BlocBuilder<ThemeCubit, ThemeMode>(
-          builder: (context, themeMode) {
+          buildWhen: (ThemeMode previous, ThemeMode current) =>
+              previous != current,
+          builder: (BuildContext context, ThemeMode themeMode) {
             return MaterialApp(
               title: 'Mini Shop',
               debugShowCheckedModeBanner: false,
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
               themeMode: themeMode,
+              themeAnimationDuration: const Duration(milliseconds: 300),
+              themeAnimationCurve: Curves.easeInOut,
               home: const HomeScreen(),
             );
           },

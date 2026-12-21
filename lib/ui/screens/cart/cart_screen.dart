@@ -2,12 +2,16 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../../core/navigation/app_page_route.dart';
+import '../../../core/theme/app_radius.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/price_formatter.dart';
 import '../../../data/models/cart_item.dart';
 import '../../../logic/cart/cart_cubit.dart';
 import '../../../logic/cart/cart_state.dart';
 import '../../widgets/product_grid_shimmer.dart';
 import '../../widgets/quantity_stepper.dart';
+import '../../widgets/state_views.dart';
 import '../checkout/checkout_screen.dart';
 
 class CartScreen extends StatelessWidget {
@@ -17,23 +21,50 @@ class CartScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScaffoldMessenger(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Cart')),
+        appBar: AppBar(
+          title: BlocBuilder<CartCubit, CartState>(
+            buildWhen: (CartState previous, CartState current) =>
+                previous.totalItemCount != current.totalItemCount,
+            builder: (BuildContext context, CartState state) {
+              final int count = state.totalItemCount;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Text('My Cart'),
+                  if (count > 0)
+                    Text(
+                      '$count item${count == 1 ? '' : 's'}',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                ],
+              );
+            },
+          ),
+        ),
         body: BlocBuilder<CartCubit, CartState>(
           builder: (BuildContext context, CartState state) {
             if (state.isEmpty) {
-              return _EmptyCart(
-                onStartShopping: () => Navigator.of(
+              return EmptyView(
+                message: 'Your cart is empty',
+                subtitle: "Looks like you haven't added anything yet.",
+                icon: Icons.shopping_cart_outlined,
+                actionLabel: 'Start shopping',
+                onAction: () => Navigator.of(
                   context,
                 ).popUntil((Route<dynamic> r) => r.isFirst),
               );
             }
             return ListView.separated(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(AppSpacing.md),
               itemCount: state.items.length,
               separatorBuilder: (BuildContext context, int index) =>
-                  const SizedBox(height: 8),
-              itemBuilder: (BuildContext context, int index) =>
-                  _CartTile(item: state.items[index]),
+                  const SizedBox(height: AppSpacing.sm),
+              itemBuilder: (BuildContext context, int index) => _CartTile(
+                key: ValueKey<int>(state.items[index].productId),
+                item: state.items[index],
+              ),
             );
           },
         ),
@@ -51,144 +82,33 @@ class CartScreen extends StatelessWidget {
   }
 }
 
-class _EmptyCart extends StatelessWidget {
-  const _EmptyCart({required this.onStartShopping});
-
-  final VoidCallback onStartShopping;
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(
-              Icons.shopping_cart_outlined,
-              size: 48,
-              color: Theme.of(context).colorScheme.outline,
-            ),
-            const SizedBox(height: 12),
-            Text(
-              'Your cart is empty',
-              style: Theme.of(context).textTheme.bodyLarge,
-            ),
-            const SizedBox(height: 16),
-            ElevatedButton(
-              onPressed: onStartShopping,
-              child: const Text('Start shopping'),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CartTile extends StatelessWidget {
-  const _CartTile({required this.item});
+class _CartTile extends StatefulWidget {
+  const _CartTile({super.key, required this.item});
 
   final CartItem item;
 
   @override
-  Widget build(BuildContext context) {
-    final ThemeData theme = Theme.of(context);
-    return Dismissible(
-      key: ValueKey<int>(item.productId),
-      direction: DismissDirection.endToStart,
-      background: Container(
-        alignment: Alignment.centerRight,
-        padding: const EdgeInsets.symmetric(horizontal: 20),
-        decoration: BoxDecoration(
-          color: theme.colorScheme.errorContainer,
-          borderRadius: BorderRadius.circular(16),
-        ),
-        child: Icon(
-          Icons.delete_outline,
-          color: theme.colorScheme.onErrorContainer,
-        ),
-      ),
-      onDismissed: (DismissDirection direction) => _removeWithUndo(context),
-      child: Card(
-        child: Padding(
-          padding: const EdgeInsets.all(8),
-          child: Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: CachedNetworkImage(
-                      imageUrl: item.thumbnail,
-                      width: 56,
-                      height: 56,
-                      fit: BoxFit.cover,
-                      placeholder: (BuildContext context, String url) =>
-                          const ShimmerBox(),
-                      errorWidget:
-                          (BuildContext context, String url, Object error) =>
-                              const ColoredBox(
-                                color: Colors.black12,
-                                child: Icon(Icons.broken_image_outlined),
-                              ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodyMedium,
-                    ),
-                  ),
-                  IconButton(
-                    onPressed: () => _removeWithUndo(context),
-                    icon: const Icon(Icons.delete_outline),
-                    visualDensity: VisualDensity.compact,
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      formatCents(item.unitPriceInCents),
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.bodySmall,
-                    ),
-                  ),
-                  QuantityStepper(
-                    quantity: item.quantity,
-                    onIncrement: () =>
-                        context.read<CartCubit>().increment(item.productId),
-                    onDecrement: () =>
-                        context.read<CartCubit>().decrement(item.productId),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 4),
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text(
-                  formatCents(item.lineTotalInCents),
-                  style: theme.textTheme.titleMedium,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+  State<_CartTile> createState() => _CartTileState();
+}
+
+class _CartTileState extends State<_CartTile> {
+  bool _removing = false;
+  bool _entered = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) setState(() => _entered = true);
+    });
   }
 
-  void _removeWithUndo(BuildContext context) {
+  Future<void> _removeWithUndo() async {
     final CartCubit cubit = context.read<CartCubit>();
-    cubit.remove(item.productId);
+    setState(() => _removing = true);
+    await Future.delayed(const Duration(milliseconds: 200));
+    if (!mounted) return;
+    cubit.remove(widget.item.productId);
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -197,13 +117,139 @@ class _CartTile extends StatelessWidget {
           persist: false,
           behavior: SnackBarBehavior.floating,
           margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-          content: Text('Removed ${item.title}'),
+          content: Text('Removed ${widget.item.title}'),
           action: SnackBarAction(
             label: 'Undo',
-            onPressed: () => cubit.restore(item),
+            onPressed: () => cubit.restore(widget.item),
           ),
         ),
       );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final CartItem item = widget.item;
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeInOut,
+      child: AnimatedOpacity(
+        duration: const Duration(milliseconds: 200),
+        opacity: _removing || !_entered ? 0 : 1,
+        child: _removing
+            ? const SizedBox(width: double.infinity)
+            : Dismissible(
+                key: ValueKey<int>(item.productId),
+                direction: DismissDirection.endToStart,
+                background: Container(
+                  alignment: Alignment.centerRight,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.xl,
+                  ),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.error,
+                    borderRadius: BorderRadius.circular(AppRadius.lg),
+                  ),
+                  child: Icon(
+                    Icons.delete_outline,
+                    color: theme.colorScheme.onError,
+                  ),
+                ),
+                onDismissed: (DismissDirection direction) =>
+                    context.read<CartCubit>().remove(item.productId),
+                child: Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          child: Container(
+                            width: 72,
+                            height: 72,
+                            color: theme.colorScheme.surfaceContainerHigh,
+                            padding: const EdgeInsets.all(AppSpacing.xs),
+                            child: CachedNetworkImage(
+                              imageUrl: item.thumbnail,
+                              fit: BoxFit.contain,
+                              placeholder: (BuildContext context, String url) =>
+                                  const ShimmerBox(),
+                              errorWidget:
+                                  (
+                                    BuildContext context,
+                                    String url,
+                                    Object error,
+                                  ) => Icon(
+                                    Icons.broken_image_outlined,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Expanded(
+                                    child: Text(
+                                      item.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: theme.textTheme.bodyMedium,
+                                    ),
+                                  ),
+                                  IconButton(
+                                    onPressed: _removeWithUndo,
+                                    icon: const Icon(Icons.delete_outline),
+                                    tooltip: 'Remove item',
+                                  ),
+                                ],
+                              ),
+                              Text(
+                                formatCents(item.unitPriceInCents),
+                                style: theme.textTheme.bodySmall?.copyWith(
+                                  color: theme.colorScheme.onSurfaceVariant,
+                                ),
+                              ),
+                              const SizedBox(height: AppSpacing.sm),
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                runSpacing: AppSpacing.xs,
+                                children: [
+                                  QuantityStepper(
+                                    quantity: item.quantity,
+                                    onIncrement: () => context
+                                        .read<CartCubit>()
+                                        .increment(item.productId),
+                                    onDecrement: () => context
+                                        .read<CartCubit>()
+                                        .decrement(item.productId),
+                                  ),
+                                  Text(
+                                    formatCents(item.lineTotalInCents),
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(
+                                          color: theme.colorScheme.primary,
+                                        ),
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+      ),
+    );
   }
 }
 
@@ -214,45 +260,94 @@ class _CartSummaryBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: Card(
-        margin: const EdgeInsets.all(12),
+    final ThemeData theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerLow,
+        borderRadius: const BorderRadius.vertical(
+          top: Radius.circular(AppRadius.xl),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.colorScheme.shadow.withValues(alpha: 0.08),
+            blurRadius: 12,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
+      child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.lg,
+            AppSpacing.md,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Subtotal',
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.bodyLarge,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    formatCents(state.subtotalInCents),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                ],
+              _SummaryRow(label: 'Subtotal', value: state.subtotalInCents),
+              const SizedBox(height: AppSpacing.xs),
+              _SummaryRow(label: 'Delivery', value: state.deliveryInCents),
+              const Divider(height: AppSpacing.xl),
+              _SummaryRow(
+                label: 'Total',
+                value: state.totalInCents,
+                emphasize: true,
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: AppSpacing.lg),
               SizedBox(
                 width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-                  ),
-                  child: const Text('Checkout'),
+                child: FilledButton(
+                  onPressed: () => Navigator.of(
+                    context,
+                  ).push(AppPageRoute(builder: (_) => const CheckoutScreen())),
+                  child: Text('Checkout · ${formatCents(state.totalInCents)}'),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+}
+
+class _SummaryRow extends StatelessWidget {
+  const _SummaryRow({
+    required this.label,
+    required this.value,
+    this.emphasize = false,
+  });
+
+  final String label;
+  final int value;
+  final bool emphasize;
+
+  @override
+  Widget build(BuildContext context) {
+    final ThemeData theme = Theme.of(context);
+    final TextStyle? labelStyle = emphasize
+        ? theme.textTheme.titleMedium
+        : theme.textTheme.bodyLarge?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          );
+    final TextStyle? valueStyle = emphasize
+        ? theme.textTheme.titleLarge?.copyWith(color: theme.colorScheme.primary)
+        : theme.textTheme.bodyLarge;
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            overflow: TextOverflow.ellipsis,
+            style: labelStyle,
+          ),
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Text(formatCents(value), style: valueStyle),
+      ],
     );
   }
 }

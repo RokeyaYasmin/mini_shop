@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../core/theme/app_colors.dart';
+
 class RatingView extends StatelessWidget {
   const RatingView({super.key, required this.rating, this.iconSize = 14});
 
@@ -11,7 +13,7 @@ class RatingView extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.star_rounded, size: iconSize, color: Colors.amber),
+        Icon(Icons.star_rounded, size: iconSize, color: AppColors.star),
         const SizedBox(width: 2),
         Text(
           rating.toStringAsFixed(1),

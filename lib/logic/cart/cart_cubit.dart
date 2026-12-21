@@ -31,6 +31,32 @@ class CartCubit extends Cubit<CartState> {
     _apply(items);
   }
 
+  void setQuantity(Product product, int quantity) {
+    final List<CartItem> items = List<CartItem>.of(state.items);
+    final int index = items.indexWhere(
+      (CartItem item) => item.productId == product.id,
+    );
+    if (quantity <= 0) {
+      if (index != -1) items.removeAt(index);
+    } else if (index == -1) {
+      items.add(
+        CartItem(
+          productId: product.id,
+          title: product.title,
+          thumbnail: product.thumbnail,
+          unitPriceInCents: product.discountedPriceInCents,
+          quantity: quantity,
+        ),
+      );
+    } else {
+      items[index] = items[index].copyWith(
+        quantity: quantity,
+        unitPriceInCents: product.discountedPriceInCents,
+      );
+    }
+    _apply(items);
+  }
+
   void increment(int productId) {
     final List<CartItem> items = List<CartItem>.of(state.items);
     final int index = items.indexWhere(
