@@ -15,33 +15,37 @@ class CartScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Cart')),
-      body: BlocBuilder<CartCubit, CartState>(
-        builder: (BuildContext context, CartState state) {
-          if (state.isEmpty) {
-            return _EmptyCart(
-              onStartShopping: () => Navigator.of(
-                context,
-              ).popUntil((Route<dynamic> r) => r.isFirst),
+    return ScaffoldMessenger(
+      child: Scaffold(
+        appBar: AppBar(title: const Text('Cart')),
+        body: BlocBuilder<CartCubit, CartState>(
+          builder: (BuildContext context, CartState state) {
+            if (state.isEmpty) {
+              return _EmptyCart(
+                onStartShopping: () => Navigator.of(
+                  context,
+                ).popUntil((Route<dynamic> r) => r.isFirst),
+              );
+            }
+            return ListView.separated(
+              padding: const EdgeInsets.all(12),
+              itemCount: state.items.length,
+              separatorBuilder: (BuildContext context, int index) =>
+                  const SizedBox(height: 8),
+              itemBuilder: (BuildContext context, int index) =>
+                  _CartTile(item: state.items[index]),
             );
-          }
-          return Column(
-            children: [
-              Expanded(
-                child: ListView.separated(
-                  padding: const EdgeInsets.all(12),
-                  itemCount: state.items.length,
-                  separatorBuilder: (BuildContext context, int index) =>
-                      const SizedBox(height: 8),
-                  itemBuilder: (BuildContext context, int index) =>
-                      _CartTile(item: state.items[index]),
-                ),
-              ),
-              _CartSummaryBar(state: state),
-            ],
-          );
-        },
+          },
+        ),
+        bottomNavigationBar: BlocBuilder<CartCubit, CartState>(
+          buildWhen: (CartState previous, CartState current) =>
+              previous.isEmpty != current.isEmpty ||
+              previous.subtotalInCents != current.subtotalInCents,
+          builder: (BuildContext context, CartState state) {
+            if (state.isEmpty) return const SizedBox.shrink();
+            return _CartSummaryBar(state: state);
+          },
+        ),
       ),
     );
   }
@@ -151,9 +155,12 @@ class _CartTile extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    formatCents(item.unitPriceInCents),
-                    style: theme.textTheme.bodySmall,
+                  Expanded(
+                    child: Text(
+                      formatCents(item.unitPriceInCents),
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.bodySmall,
+                    ),
                   ),
                   QuantityStepper(
                     quantity: item.quantity,
@@ -182,15 +189,21 @@ class _CartTile extends StatelessWidget {
   void _removeWithUndo(BuildContext context) {
     final CartCubit cubit = context.read<CartCubit>();
     cubit.remove(item.productId);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Removed ${item.title}'),
-        action: SnackBarAction(
-          label: 'Undo',
-          onPressed: () => cubit.restore(item),
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          persist: false,
+          behavior: SnackBarBehavior.floating,
+          margin: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+          content: Text('Removed ${item.title}'),
+          action: SnackBarAction(
+            label: 'Undo',
+            onPressed: () => cubit.restore(item),
+          ),
         ),
-      ),
-    );
+      );
   }
 }
 
@@ -212,10 +225,14 @@ class _CartSummaryBar extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Subtotal',
-                    style: Theme.of(context).textTheme.bodyLarge,
+                  Expanded(
+                    child: Text(
+                      'Subtotal',
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodyLarge,
+                    ),
                   ),
+                  const SizedBox(width: 8),
                   Text(
                     formatCents(state.subtotalInCents),
                     style: Theme.of(context).textTheme.titleMedium,
