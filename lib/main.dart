@@ -1,33 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-import 'core/theme/app_theme.dart';
+import 'app.dart';
+import 'core/network/api_client.dart';
+import 'data/repositories/cart_repository.dart';
+import 'data/repositories/product_repository.dart';
+import 'data/services/cart_storage.dart';
+import 'data/services/product_api_service.dart';
+import 'data/services/theme_storage.dart';
 
-void main() {
-  runApp(const MiniShopApp());
-}
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  final SharedPreferences prefs = await SharedPreferences.getInstance();
 
-class MiniShopApp extends StatelessWidget {
-  const MiniShopApp({super.key});
+  final ApiClient apiClient = ApiClient();
+  final ProductApiService productApiService = ProductApiService(apiClient);
+  final ProductRepository productRepository = ProductRepository(
+    productApiService,
+  );
+  final CartRepository cartRepository = CartRepository(CartStorage(prefs));
+  final ThemeStorage themeStorage = ThemeStorage(prefs);
 
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Mini Shop',
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      home: const _PlaceholderHome(),
-    );
-  }
-}
-
-class _PlaceholderHome extends StatelessWidget {
-  const _PlaceholderHome();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mini Shop')),
-      body: const Center(child: Text('Coming soon')),
-    );
-  }
+  runApp(
+    MiniShopApp(
+      productRepository: productRepository,
+      cartRepository: cartRepository,
+      themeStorage: themeStorage,
+    ),
+  );
 }
