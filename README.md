@@ -8,6 +8,10 @@ A small Flutter shopping app built on top of the DummyJSON products API.
 | --- | --- | --- |
 | ![Home](docs/screenshots/home.png) | ![Details](docs/screenshots/details.png) | ![Cart](docs/screenshots/cart.png) |
 
+| Added to cart | Order success |
+| --- | --- |
+| ![Added to cart](docs/screenshots/add_to_cart.png) | ![Order success](docs/screenshots/order.png) |
+
 | Checkout | Dark mode |
 | --- | --- |
 | ![Checkout](docs/screenshots/checkout.png) | ![Dark mode](docs/screenshots/dark.png) |
