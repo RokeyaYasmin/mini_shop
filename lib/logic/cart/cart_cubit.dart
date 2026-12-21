@@ -62,6 +62,13 @@ class CartCubit extends Cubit<CartState> {
     _apply(items);
   }
 
+  void restore(CartItem item) {
+    final List<CartItem> items = List<CartItem>.of(state.items);
+    if (items.any((CartItem i) => i.productId == item.productId)) return;
+    items.add(item);
+    _apply(items);
+  }
+
   void clear() {
     _apply(const <CartItem>[]);
   }
