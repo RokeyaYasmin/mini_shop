@@ -54,3 +54,5 @@ CLAUDE.md
 .idea/
 .vscode/
 *.iml
+
+**/build/
