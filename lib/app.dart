@@ -9,6 +9,7 @@ import 'logic/cart/cart_cubit.dart';
 import 'logic/categories/categories_cubit.dart';
 import 'logic/products/products_cubit.dart';
 import 'logic/theme/theme_cubit.dart';
+import 'ui/screens/home/home_screen.dart';
 
 class MiniShopApp extends StatelessWidget {
   const MiniShopApp({
@@ -48,23 +49,11 @@ class MiniShopApp extends StatelessWidget {
               theme: AppTheme.light,
               darkTheme: AppTheme.dark,
               themeMode: themeMode,
-              home: const _PlaceholderHome(),
+              home: const HomeScreen(),
             );
           },
         ),
       ),
-    );
-  }
-}
-
-class _PlaceholderHome extends StatelessWidget {
-  const _PlaceholderHome();
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Mini Shop')),
-      body: const Center(child: Text('Coming soon')),
     );
   }
 }
