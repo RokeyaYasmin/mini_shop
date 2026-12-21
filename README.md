@@ -8,8 +8,6 @@ A short walkthrough of the app: browsing, search, filters, details, cart and che
 
 [<img src="docs/screenshots/home.png" width="220" />](docs/demo/mini_shop_demo.mp4)
 
-[Watch the demo (MP4)](docs/demo/mini_shop_demo.mp4)
-
 ## Screenshots
 
 | Home | Details | Cart | Checkout | Dark mode |
@@ -23,22 +21,25 @@ Release APK: [app-release.apk](https://github.com/RokeyaYasmin/mini_shop/release
 ## Features
 
 - Paginated product grid, 2 columns, with infinite scroll loading more as you near the bottom.
+- Quick add "+" button on each product card, with a live quantity badge once it's in the cart.
 - Search with a 400ms debounce, backed by the API's search endpoint.
 - Category filter chips loaded from the API, plus an "All" chip.
 - Product details with a swipeable image gallery and discounted pricing next to the struck-through original price.
+- Redesigned details, cart, checkout and order success screens.
 - Cart with quantity +/- controls, line totals, and a count badge on the app bar.
+- Quantity everywhere is capped at the product's available stock.
 - Cart saved across app restarts.
 - Checkout with a fixed $5 delivery fee and an order success screen.
 - Loading, empty, error, and no-internet states, each with retry.
 - Pull-to-refresh on the product list.
-- Light and dark theme, with the choice persisted.
+- Light theme with a sky blue accent, plus dark mode, with the choice persisted.
 - Hero transition from the grid thumbnail into the details screen.
 - Cached images with shimmer placeholders while they load.
 - Responsive grid: 2 columns on phones, 3-4 columns on wider screens.
 
 ## Tech
 
-- Flutter 3.44.6 (stable), Dart 3.12.2
+- Flutter 3.44.6 (stable), also tested on 3.50.2 · Dart 3.12+
 - `flutter_bloc` - Cubit-based state management for every screen.
 - `equatable` - value equality on states and models, so rebuilds only happen when something actually changed.
 - `dio` - HTTP client for the DummyJSON API.
@@ -54,9 +55,18 @@ Release APK: [app-release.apk](https://github.com/RokeyaYasmin/mini_shop/release
 ```
 flutter pub get
 flutter run
+flutter test
 ```
 
 No API key or extra setup needed, the app talks straight to the public DummyJSON API. Android is what I tested on; the iOS build compiles as well.
+
+## Tests
+
+Unit and widget tests cover model parsing (`Product`, `CartItem`), cart totals and stock limits, the products cubit's pagination, the debouncer, and widget tests for the product card and the empty cart state.
+
+```
+flutter test
+```
 
 ## State management
 
@@ -69,15 +79,35 @@ Four layers: `core` holds cross-cutting pieces like the API client and error typ
 ```
 lib/
 ├── core/
-│   ├── constants/       # API base URL, page size, delivery fee
-│   ├── errors/          # Failure types and the error -> Failure mapper
-│   ├── network/         # Dio client, connectivity check
-│   ├── theme/           # light/dark ThemeData
-│   └── utils/           # debouncer, price formatting, responsive grid helpers
+│   ├── constants/
+│   │   └── api_constants.dart      # API base URL, page size, delivery fee
+│   ├── errors/
+│   │   ├── error_mapper.dart       # maps exceptions to Failures
+│   │   └── failure.dart            # typed Failure classes
+│   ├── navigation/
+│   │   └── app_page_route.dart     # shared page transition
+│   ├── network/
+│   │   └── api_client.dart         # Dio client, connectivity check
+│   ├── theme/
+│   │   ├── app_colors.dart         # light/dark color palette, sky blue accent
+│   │   ├── app_radius.dart
+│   │   ├── app_spacing.dart
+│   │   └── app_theme.dart          # light/dark ThemeData
+│   └── utils/
+│       ├── category_formatter.dart
+│       ├── debouncer.dart
+│       ├── price_formatter.dart
+│       ├── responsive.dart         # responsive grid helpers
+│       └── result.dart
 ├── data/
-│   ├── models/          # Product, Category, CartItem, ProductPage
-│   ├── repositories/    # wrap services, return Result<T>
-│   └── services/        # ProductApiService (Dio calls), CartStorage, ThemeStorage
+│   ├── models/                     # Product, Category, CartItem, ProductPage
+│   ├── repositories/                # wrap services, return Result<T>
+│   │   ├── cart_repository.dart
+│   │   └── product_repository.dart
+│   └── services/
+│       ├── cart_storage.dart        # cart persistence
+│       ├── product_api_service.dart # Dio calls
+│       └── theme_storage.dart       # theme persistence
 ├── logic/
 │   ├── cart/            # CartCubit + CartState
 │   ├── categories/      # CategoriesCubit + CategoriesState
@@ -85,8 +115,13 @@ lib/
 │   ├── products/        # ProductsCubit + ProductsState
 │   └── theme/           # ThemeCubit
 ├── ui/
-│   ├── screens/         # one folder per screen: home, product_detail, cart, checkout, order_success
-│   └── widgets/         # shared widgets: product card, chips, price text, shimmer, etc.
+│   ├── screens/
+│   │   ├── cart/
+│   │   ├── checkout/
+│   │   ├── home/
+│   │   ├── order_success/
+│   │   └── product_detail/
+│   └── widgets/         # product card, chips, price text, shimmer, quantity stepper, etc.
 ├── app.dart             # providers + MaterialApp
 └── main.dart            # bootstrap: shared preferences, api client, repositories
 ```
