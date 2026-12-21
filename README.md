@@ -4,8 +4,11 @@ A small shopping app built with Flutter using the DummyJSON products API.
 
 ## Demo
 
-https://github.com/user-attachments/assets/080704b1-273e-4f1e-ac96-f6aaf6a6a805
+A short walkthrough of the app: browsing, search, filters, details, cart and checkout.
 
+[<img src="docs/screenshots/home.png" width="220" />](docs/demo/mini_shop_demo.mp4)
+
+[Watch the demo (MP4)](docs/demo/mini_shop_demo.mp4)
 
 ## Screenshots
 
