@@ -751,7 +751,7 @@ class _BottomBar extends StatelessWidget {
               width: double.infinity,
               child: FilledButton(
                 style: FilledButton.styleFrom(
-                  backgroundColor: theme.colorScheme.primary,
+                  backgroundColor: AppColors.accentPressed,
                   foregroundColor: theme.colorScheme.onPrimary,
                   textStyle: const TextStyle(fontWeight: FontWeight.bold),
                   shape: RoundedRectangleBorder(

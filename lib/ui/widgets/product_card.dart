@@ -188,52 +188,57 @@ class _AddButton extends StatelessWidget {
       return 0;
     });
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
-    final bool enabled = product.isInStock;
+    final bool enabled = product.isInStock && quantity < product.stock;
 
     return Opacity(
       opacity: enabled ? 1 : 0.5,
       child: GestureDetector(
         onTap: enabled ? () => _onTap(context) : null,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 150),
-          height: 32,
-          constraints: const BoxConstraints(minWidth: 32),
-          padding: quantity > 0
-              ? const EdgeInsets.symmetric(horizontal: AppSpacing.sm)
-              : EdgeInsets.zero,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: quantity > 0
-                ? colorScheme.primaryContainer
-                : colorScheme.primary,
-            borderRadius: BorderRadius.circular(AppRadius.xl),
-            boxShadow: quantity > 0
-                ? null
-                : [
-                    BoxShadow(
-                      color: colorScheme.shadow.withValues(alpha: 0.2),
-                      blurRadius: 4,
-                      offset: const Offset(0, 2),
-                    ),
-                  ],
-          ),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 150),
-            child: quantity > 0
-                ? Text(
-                    '$quantity',
-                    key: ValueKey<int>(quantity),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: colorScheme.onPrimaryContainer,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  )
-                : Icon(
-                    Icons.add_rounded,
-                    key: const ValueKey<String>('add'),
-                    size: 18,
-                    color: colorScheme.onPrimary,
-                  ),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          child: Center(
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 150),
+              height: 32,
+              constraints: const BoxConstraints(minWidth: 32),
+              padding: quantity > 0
+                  ? const EdgeInsets.symmetric(horizontal: AppSpacing.sm)
+                  : EdgeInsets.zero,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: quantity > 0
+                    ? colorScheme.primaryContainer
+                    : colorScheme.primary,
+                borderRadius: BorderRadius.circular(AppRadius.xl),
+                boxShadow: quantity > 0
+                    ? null
+                    : [
+                        BoxShadow(
+                          color: colorScheme.shadow.withValues(alpha: 0.2),
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+              ),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 150),
+                child: quantity > 0
+                    ? Text(
+                        '$quantity',
+                        key: ValueKey<int>(quantity),
+                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      )
+                    : Icon(
+                        Icons.add_rounded,
+                        key: const ValueKey<String>('add'),
+                        size: 18,
+                        color: colorScheme.onPrimary,
+                      ),
+              ),
+            ),
           ),
         ),
       ),

@@ -15,6 +15,7 @@ class ProductDetailCubit extends Cubit<ProductDetailState> {
     _lastId = id;
     emit(const ProductDetailState(status: ProductDetailStatus.loading));
     final Result<Product> result = await _repository.fetchProductById(id);
+    if (isClosed) return;
     if (result is Success<Product>) {
       emit(
         ProductDetailState(

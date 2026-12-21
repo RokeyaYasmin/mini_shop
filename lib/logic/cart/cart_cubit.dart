@@ -23,10 +23,15 @@ class CartCubit extends Cubit<CartState> {
           thumbnail: product.thumbnail,
           unitPriceInCents: product.discountedPriceInCents,
           quantity: 1,
+          stock: product.stock,
         ),
       );
     } else {
-      items[index] = items[index].copyWith(quantity: items[index].quantity + 1);
+      final CartItem item = items[index];
+      items[index] = item.copyWith(
+        quantity: _clampQuantity(item.quantity + 1, product.stock),
+        stock: product.stock,
+      );
     }
     _apply(items);
   }
@@ -45,13 +50,15 @@ class CartCubit extends Cubit<CartState> {
           title: product.title,
           thumbnail: product.thumbnail,
           unitPriceInCents: product.discountedPriceInCents,
-          quantity: quantity,
+          quantity: _clampQuantity(quantity, product.stock),
+          stock: product.stock,
         ),
       );
     } else {
       items[index] = items[index].copyWith(
-        quantity: quantity,
+        quantity: _clampQuantity(quantity, product.stock),
         unitPriceInCents: product.discountedPriceInCents,
+        stock: product.stock,
       );
     }
     _apply(items);
@@ -63,7 +70,10 @@ class CartCubit extends Cubit<CartState> {
       (CartItem item) => item.productId == productId,
     );
     if (index == -1) return;
-    items[index] = items[index].copyWith(quantity: items[index].quantity + 1);
+    final CartItem item = items[index];
+    items[index] = item.copyWith(
+      quantity: _clampQuantity(item.quantity + 1, item.stock),
+    );
     _apply(items);
   }
 
@@ -103,4 +113,7 @@ class CartCubit extends Cubit<CartState> {
     emit(CartState(items: items));
     _repository.saveCart(items);
   }
+
+  int _clampQuantity(int quantity, int stock) =>
+      quantity > stock ? stock : quantity;
 }

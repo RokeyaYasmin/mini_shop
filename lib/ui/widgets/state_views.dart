@@ -3,14 +3,6 @@ import 'package:flutter/material.dart';
 import '../../core/errors/failure.dart';
 import '../../core/theme/app_spacing.dart';
 
-class LoadingView extends StatelessWidget {
-  const LoadingView({super.key});
-
-  @override
-  Widget build(BuildContext context) =>
-      const Center(child: CircularProgressIndicator());
-}
-
 class _StateView extends StatelessWidget {
   const _StateView({
     required this.icon,

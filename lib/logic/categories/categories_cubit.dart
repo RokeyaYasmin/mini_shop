@@ -13,6 +13,7 @@ class CategoriesCubit extends Cubit<CategoriesState> {
   Future<void> load() async {
     emit(const CategoriesState(status: CategoriesStatus.loading));
     final Result<List<Category>> result = await _repository.fetchCategories();
+    if (isClosed) return;
     if (result is Success<List<Category>>) {
       emit(
         CategoriesState(

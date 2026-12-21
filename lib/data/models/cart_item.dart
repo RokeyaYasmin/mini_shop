@@ -7,6 +7,7 @@ class CartItem extends Equatable {
     required this.thumbnail,
     required this.unitPriceInCents,
     required this.quantity,
+    this.stock = 999,
   });
 
   factory CartItem.fromJson(Map<String, dynamic> json) {
@@ -16,6 +17,7 @@ class CartItem extends Equatable {
       thumbnail: json['thumbnail'] as String? ?? '',
       unitPriceInCents: json['unitPriceInCents'] as int? ?? 0,
       quantity: json['quantity'] as int? ?? 0,
+      stock: json['stock'] as int? ?? 999,
     );
   }
 
@@ -24,6 +26,7 @@ class CartItem extends Equatable {
   final String thumbnail;
   final int unitPriceInCents;
   final int quantity;
+  final int stock;
 
   int get lineTotalInCents => unitPriceInCents * quantity;
 
@@ -33,6 +36,7 @@ class CartItem extends Equatable {
     String? thumbnail,
     int? unitPriceInCents,
     int? quantity,
+    int? stock,
   }) {
     return CartItem(
       productId: productId ?? this.productId,
@@ -40,6 +44,7 @@ class CartItem extends Equatable {
       thumbnail: thumbnail ?? this.thumbnail,
       unitPriceInCents: unitPriceInCents ?? this.unitPriceInCents,
       quantity: quantity ?? this.quantity,
+      stock: stock ?? this.stock,
     );
   }
 
@@ -50,6 +55,7 @@ class CartItem extends Equatable {
       'thumbnail': thumbnail,
       'unitPriceInCents': unitPriceInCents,
       'quantity': quantity,
+      'stock': stock,
     };
   }
 
@@ -60,5 +66,6 @@ class CartItem extends Equatable {
     thumbnail,
     unitPriceInCents,
     quantity,
+    stock,
   ];
 }

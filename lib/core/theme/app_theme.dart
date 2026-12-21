@@ -51,7 +51,7 @@ class AppTheme {
           primary: AppColors.accent,
           onPrimary: Colors.white,
           primaryContainer: pastelTint,
-          onPrimaryContainer: AppColors.accent,
+          onPrimaryContainer: AppColors.accentPressed,
           error: AppColors.discount,
           onError: Colors.white,
           surface: scaffoldColor,
@@ -135,14 +135,9 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: ButtonStyle(
-          backgroundColor: WidgetStateProperty.resolveWith((
-            Set<WidgetState> states,
-          ) {
-            if (states.contains(WidgetState.pressed)) {
-              return AppColors.accentPressed;
-            }
-            return AppColors.accent;
-          }),
+          backgroundColor: const WidgetStatePropertyAll<Color>(
+            AppColors.accentPressed,
+          ),
           foregroundColor: const WidgetStatePropertyAll<Color>(Colors.white),
           minimumSize: const WidgetStatePropertyAll<Size>(Size(64, 52)),
           textStyle: const WidgetStatePropertyAll<TextStyle>(

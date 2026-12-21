@@ -224,9 +224,11 @@ class _CartTileState extends State<_CartTile> {
                                 children: [
                                   QuantityStepper(
                                     quantity: item.quantity,
-                                    onIncrement: () => context
-                                        .read<CartCubit>()
-                                        .increment(item.productId),
+                                    onIncrement: item.quantity >= item.stock
+                                        ? null
+                                        : () => context
+                                              .read<CartCubit>()
+                                              .increment(item.productId),
                                     onDecrement: () => context
                                         .read<CartCubit>()
                                         .decrement(item.productId),

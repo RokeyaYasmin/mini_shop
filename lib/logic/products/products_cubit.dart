@@ -25,6 +25,7 @@ class ProductsCubit extends Cubit<ProductsState> {
   Future<void> refresh() async {
     final int requestId = ++_requestId;
     final Result<ProductPage> result = await _fetchPage(0);
+    if (isClosed) return;
     if (requestId != _requestId) return;
     if (result is Success<ProductPage>) {
       emit(
@@ -36,6 +37,32 @@ class ProductsCubit extends Cubit<ProductsState> {
           selectedCategory: state.selectedCategory,
         ),
       );
+    } else if (result is Error<ProductPage>) {
+      if (state.products.isEmpty) {
+        emit(
+          ProductsState(
+            status: ProductsStatus.failure,
+            products: state.products,
+            hasMore: state.hasMore,
+            query: state.query,
+            selectedCategory: state.selectedCategory,
+            failure: result.failure,
+          ),
+        );
+      } else {
+        emit(
+          ProductsState(
+            status: state.status,
+            products: state.products,
+            hasMore: state.hasMore,
+            isLoadingMore: false,
+            query: state.query,
+            selectedCategory: state.selectedCategory,
+            failure: result.failure,
+            loadMoreFailed: true,
+          ),
+        );
+      }
     }
   }
 
@@ -92,6 +119,7 @@ class ProductsCubit extends Cubit<ProductsState> {
     );
 
     final Result<ProductPage> result = await _fetchPage(state.products.length);
+    if (isClosed) return;
     if (requestId != _requestId) return;
 
     if (result is Success<ProductPage>) {
@@ -132,6 +160,7 @@ class ProductsCubit extends Cubit<ProductsState> {
     );
 
     final Result<ProductPage> result = await _fetchPage(0);
+    if (isClosed) return;
     if (requestId != _requestId) return;
 
     if (result is Success<ProductPage>) {
