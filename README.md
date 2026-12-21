@@ -2,6 +2,11 @@
 
 A small shopping app built with Flutter using the DummyJSON products API.
 
+## Demo
+
+https://github.com/user-attachments/assets/080704b1-273e-4f1e-ac96-f6aaf6a6a805
+
+
 ## Screenshots
 
 | Home | Details | Cart | Checkout | Dark mode |
