@@ -145,7 +145,7 @@ lib/
 - The cart is stored as JSON in shared_preferences and loaded before the first frame, so the badge is correct right away. Corrupt data falls back to an empty cart instead of crashing.
 - The grid is responsive: 2 columns on phones and 3-4 on wider screens so cards don't look stretched on tablets.
 
-## What I'd add next
+## Not included / what I'd add next
 
 - Integration tests covering the main shopping flow end to end.
 - Offline caching of the product list for when there's no connection.
