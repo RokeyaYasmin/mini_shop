@@ -14,9 +14,9 @@ A short walkthrough of the app: browsing, search, filters, details, cart and che
 | --- | --- | --- | --- |
 | <img src="docs/screenshots/home.png" width="200" /> | <img src="docs/screenshots/details.png" width="200" /> | <img src="docs/screenshots/details_cart.png" width="200" /> | <img src="docs/screenshots/cart.png" width="200" /> |
 
-| Checkout | Order placed | Dark mode |
-| --- | --- | --- |
-| <img src="docs/screenshots/place_order.png" width="200" /> | <img src="docs/screenshots/order_placed.png" width="200" /> | <img src="docs/screenshots/dark.png" width="200" /> |
+| Checkout | Order placed |
+| --- | --- |
+| <img src="docs/screenshots/place_order.png" width="200" /> | <img src="docs/screenshots/order_placed.png" width="200" /> |
 
 ### Dark mode
 
@@ -58,7 +58,6 @@ Release APK: [app-release.apk](https://github.com/RokeyaYasmin/mini_shop/release
 - `cached_network_image` - disk/memory caching for product images.
 - `shimmer` - loading placeholders for images and grid skeletons.
 - `intl` - currency formatting for all prices.
-- `cupertino_icons` - icon set.
 
 ## Getting started
 
