@@ -46,11 +46,7 @@ app.*.map.json
 
 
 # Local tooling
-.claude/
-CLAUDE.md
 .vscode/
-.claude/
-CLAUDE.md
 .idea/
 .vscode/
 *.iml
