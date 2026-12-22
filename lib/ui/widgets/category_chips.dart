@@ -126,14 +126,13 @@ class _CategoryChip extends StatelessWidget {
     return AnimatedDefaultTextStyle(
       duration: const Duration(milliseconds: 200),
       style: TextStyle(
-        color: selected
-            ? colorScheme.onPrimaryContainer
-            : colorScheme.onSurface,
+        color: selected ? colorScheme.onPrimary : colorScheme.onSurface,
         fontWeight: selected ? FontWeight.bold : FontWeight.normal,
       ),
       child: ChoiceChip(
         label: Text(label),
         selected: selected,
+        selectedColor: colorScheme.primary,
         onSelected: (_) => onSelected(),
       ),
     );

@@ -217,10 +217,8 @@ class _CartTileState extends State<_CartTile> {
                                 ),
                               ),
                               const SizedBox(height: AppSpacing.sm),
-                              Wrap(
-                                alignment: WrapAlignment.spaceBetween,
-                                crossAxisAlignment: WrapCrossAlignment.center,
-                                runSpacing: AppSpacing.xs,
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.center,
                                 children: [
                                   QuantityStepper(
                                     quantity: item.quantity,
@@ -233,12 +231,19 @@ class _CartTileState extends State<_CartTile> {
                                         .read<CartCubit>()
                                         .decrement(item.productId),
                                   ),
-                                  Text(
-                                    formatCents(item.lineTotalInCents),
-                                    style: theme.textTheme.titleMedium
-                                        ?.copyWith(
-                                          color: theme.colorScheme.primary,
-                                        ),
+                                  const SizedBox(width: AppSpacing.md),
+                                  Expanded(
+                                    child: Align(
+                                      alignment: Alignment.centerRight,
+                                      child: Text(
+                                        formatCents(item.lineTotalInCents),
+                                        textAlign: TextAlign.right,
+                                        style: theme.textTheme.titleMedium
+                                            ?.copyWith(
+                                              color: theme.colorScheme.primary,
+                                            ),
+                                      ),
+                                    ),
                                   ),
                                 ],
                               ),

@@ -5,6 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../core/navigation/app_page_route.dart';
 import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
 import '../../../core/utils/category_formatter.dart';
 import '../../../core/utils/price_formatter.dart';
 import '../../../data/models/cart_item.dart';
@@ -89,10 +90,13 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
             centerTitle: true,
             title: const Text('Product Details'),
             actions: [
-              CartBadge(
-                onTap: () => Navigator.of(
-                  context,
-                ).push(AppPageRoute(builder: (_) => const CartScreen())),
+              Padding(
+                padding: const EdgeInsets.only(right: AppSpacing.lg),
+                child: CartBadge(
+                  onTap: () => Navigator.of(
+                    context,
+                  ).push(AppPageRoute(builder: (_) => const CartScreen())),
+                ),
               ),
             ],
           ),

@@ -68,10 +68,7 @@ class _OrderSuccessScreenState extends State<OrderSuccessScreen>
         if (!didPop) _goHome();
       },
       child: Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: false,
-          title: const Text('Order placed'),
-        ),
+        appBar: AppBar(automaticallyImplyLeading: false),
         body: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(AppSpacing.xxl),
