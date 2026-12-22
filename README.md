@@ -18,6 +18,12 @@ A short walkthrough of the app: browsing, search, filters, details, cart and che
 | --- | --- | --- |
 | <img src="docs/screenshots/place_order.png" width="200" /> | <img src="docs/screenshots/order_placed.png" width="200" /> | <img src="docs/screenshots/dark.png" width="200" /> |
 
+### Dark mode
+
+| Home | Details | Cart | Checkout | Order placed |
+| --- | --- | --- | --- | --- |
+| <img src="docs/screenshots/dark.png" width="200" /> | <img src="docs/screenshots/dark_details.png" width="200" /> | <img src="docs/screenshots/dark_cart.png" width="200" /> | <img src="docs/screenshots/dark_checkout.png" width="200" /> | <img src="docs/screenshots/dark_order_placed.png" width="200" /> |
+
 ## Download
 
 Release APK: [app-release.apk](https://github.com/RokeyaYasmin/mini_shop/releases/latest)
