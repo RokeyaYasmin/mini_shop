@@ -12,11 +12,11 @@ A short walkthrough of the app: browsing, search, filters, details, cart and che
 
 | Home | Details | In cart | Cart |
 | --- | --- | --- | --- |
-| <img src="docs/screenshots/home.png" width="200" /> | <img src="docs/screenshots/details.png" width="200" /> | <img src="docs/screenshots/add_to_cart.png" width="200" /> | <img src="docs/screenshots/cart.png" width="200" /> |
+| <img src="docs/screenshots/home.png" width="200" /> | <img src="docs/screenshots/details.png" width="200" /> | <img src="docs/screenshots/details_cart.png" width="200" /> | <img src="docs/screenshots/cart.png" width="200" /> |
 
 | Checkout | Order placed | Dark mode |
 | --- | --- | --- |
-| <img src="docs/screenshots/checkout.png" width="200" /> | <img src="docs/screenshots/order.png" width="200" /> | <img src="docs/screenshots/dark.png" width="200" /> |
+| <img src="docs/screenshots/place_order.png" width="200" /> | <img src="docs/screenshots/order_placed.png" width="200" /> | <img src="docs/screenshots/dark.png" width="200" /> |
 
 ## Download
 
