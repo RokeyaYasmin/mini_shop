@@ -35,6 +35,8 @@ class Product extends Equatable {
     );
   }
 
+  static const int lowStockThreshold = 10;
+
   final int id;
   final String title;
   final String description;
@@ -55,6 +57,8 @@ class Product extends Equatable {
   bool get hasDiscount => discountPercentage > 0;
 
   bool get isInStock => stock > 0;
+
+  bool get isLowStock => isInStock && stock < lowStockThreshold;
 
   static int _asInt(dynamic value) {
     if (value is int) return value;

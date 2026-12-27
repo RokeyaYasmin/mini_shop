@@ -49,4 +49,49 @@ void main() {
     expect(find.text(formatCents(product.priceInCents)), findsOneWidget);
     expect(find.text('4.2'), findsOneWidget);
   });
+
+  for (final (int stock, bool visible) in <(int, bool)>[
+    (0, false),
+    (1, true),
+    (9, true),
+    (10, false),
+  ]) {
+    testWidgets('low stock tag visible=$visible when stock is $stock', (
+      WidgetTester tester,
+    ) async {
+      final MockCartRepository repository = MockCartRepository();
+      when(() => repository.loadCart()).thenReturn(<CartItem>[]);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: BlocProvider<CartCubit>(
+              create: (_) => CartCubit(repository),
+              child: SizedBox(
+                width: 200,
+                height: 300,
+                child: ProductCard(
+                  product: Product(
+                    id: 1,
+                    title: 'Wireless Mouse',
+                    description: '',
+                    category: 'electronics',
+                    price: 20,
+                    discountPercentage: 0,
+                    rating: 4.2,
+                    stock: stock,
+                    thumbnail: '',
+                    images: const [],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.text('Low stock'), visible ? findsOneWidget : findsNothing);
+    });
+  }
 }

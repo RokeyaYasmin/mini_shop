@@ -14,6 +14,7 @@ import '../../widgets/category_chips.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/product_grid_shimmer.dart';
 import '../../widgets/round_icon_button.dart';
+import '../../widgets/sort_button.dart';
 import '../../widgets/state_views.dart';
 import '../cart/cart_screen.dart';
 import '../product_detail/product_detail_screen.dart';
@@ -32,6 +33,21 @@ class _HomeScreenState extends State<HomeScreen> {
   );
   final ScrollController _scrollController = ScrollController();
   bool _showScrollToTop = false;
+  SortOption? _sortOption;
+  SortOption? _sortedBy;
+  List<Product>? _sortSource;
+  List<Product> _sortedProducts = const [];
+
+  List<Product> _sorted(List<Product> products) {
+    final SortOption? option = _sortOption;
+    if (option == null) return products;
+    if (option != _sortedBy || !identical(products, _sortSource)) {
+      _sortedBy = option;
+      _sortSource = products;
+      _sortedProducts = option.apply(products);
+    }
+    return _sortedProducts;
+  }
 
   @override
   void initState() {
@@ -113,7 +129,13 @@ class _HomeScreenState extends State<HomeScreen> {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 slivers: [
-                  const SliverToBoxAdapter(child: _GreetingHeader()),
+                  SliverToBoxAdapter(
+                    child: _GreetingHeader(
+                      sortOption: _sortOption,
+                      onSortSelected: (SortOption option) =>
+                          setState(() => _sortOption = option),
+                    ),
+                  ),
                   SliverPersistentHeader(
                     pinned: true,
                     delegate: _PinnedHeaderDelegate(
@@ -205,6 +227,7 @@ class _HomeScreenState extends State<HomeScreen> {
           width,
           textScale,
         );
+        final List<Product> products = _sorted(state.products);
         return SliverMainAxisGroup(
           slivers: [
             SliverToBoxAdapter(child: _ResultsLine(state: state)),
@@ -221,13 +244,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   BuildContext context,
                   int index,
                 ) {
-                  final Product product = state.products[index];
+                  final Product product = products[index];
                   return ProductCard(
                     key: ValueKey<int>(product.id),
                     product: product,
                     onTap: () => _openDetails(product),
                   );
-                }, childCount: state.products.length),
+                }, childCount: products.length),
               ),
             ),
             SliverToBoxAdapter(
@@ -323,7 +346,13 @@ class _PinnedHeaderDelegate extends SliverPersistentHeaderDelegate {
 }
 
 class _GreetingHeader extends StatelessWidget {
-  const _GreetingHeader();
+  const _GreetingHeader({
+    required this.sortOption,
+    required this.onSortSelected,
+  });
+
+  final SortOption? sortOption;
+  final ValueChanged<SortOption> onSortSelected;
 
   @override
   Widget build(BuildContext context) {
@@ -351,13 +380,15 @@ class _GreetingHeader extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   'Find your products',
-                  maxLines: 1,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.headlineSmall,
                 ),
               ],
             ),
           ),
+          const SizedBox(width: AppSpacing.sm),
+          SortButton(selected: sortOption, onSelected: onSortSelected),
           const SizedBox(width: AppSpacing.sm),
           const _ThemeToggleButton(),
           const SizedBox(width: AppSpacing.sm),

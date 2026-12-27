@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-
 import '../../../core/navigation/app_page_route.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -16,6 +15,7 @@ import '../../../logic/cart/cart_state.dart';
 import '../../../logic/product_detail/product_detail_cubit.dart';
 import '../../../logic/product_detail/product_detail_state.dart';
 import '../../widgets/cart_badge.dart';
+import '../../widgets/low_stock_tag.dart';
 import '../../widgets/product_grid_shimmer.dart';
 import '../../widgets/quantity_stepper.dart';
 import '../../widgets/state_views.dart';
@@ -60,6 +60,8 @@ class _ProductDetailView extends StatefulWidget {
 class _ProductDetailViewState extends State<_ProductDetailView> {
   int _quantity = 1;
   int? _initializedForProductId;
+  int _savedQuantity = 1;
+  LocalHistoryEntry? _quantityBackEntry;
 
   void _ensureQuantityInitialized(Product product) {
     if (_initializedForProductId == product.id) return;
@@ -73,10 +75,31 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
     }
     final int maxQuantity = product.stock > 0 ? product.stock : 1;
     _quantity = (existing?.quantity ?? 1).clamp(1, maxQuantity);
+    _savedQuantity = _quantity;
     _initializedForProductId = product.id;
   }
 
-  void _setQuantity(int value) => setState(() => _quantity = value);
+  void _setQuantity(int value) {
+    setState(() => _quantity = value);
+    if (value == _savedQuantity) {
+      _quantityBackEntry?.remove();
+    } else if (_quantityBackEntry == null) {
+      // The back button resets an unsaved quantity before leaving the page.
+      final LocalHistoryEntry entry = LocalHistoryEntry(
+        onRemove: () {
+          _quantityBackEntry = null;
+          if (mounted) setState(() => _quantity = _savedQuantity);
+        },
+      );
+      _quantityBackEntry = entry;
+      ModalRoute.of(context)?.addLocalHistoryEntry(entry);
+    }
+  }
+
+  void _onQuantitySaved() {
+    _savedQuantity = _quantity;
+    _quantityBackEntry?.remove();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -139,7 +162,11 @@ class _ProductDetailViewState extends State<_ProductDetailView> {
                 builder: (BuildContext context, ProductDetailState state) {
                   final Product? product = state.product;
                   if (product == null) return const SizedBox.shrink();
-                  return _BottomBar(product: product, quantity: _quantity);
+                  return _BottomBar(
+                    product: product,
+                    quantity: _quantity,
+                    onSaved: _onQuantitySaved,
+                  );
                 },
               ),
         ),
@@ -357,6 +384,14 @@ class _ImageCardState extends State<_ImageCard> {
                   percent: product.discountPercentage.round(),
                 ),
               ),
+            if (product.isLowStock)
+              const Positioned(
+                top: 12,
+                right: 12,
+                child: LowStockTag(
+                  padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                ),
+              ),
             if (images.length > 1)
               Positioned(
                 bottom: 12,
@@ -553,7 +588,7 @@ class _StockLine extends StatelessWidget {
         style: style?.copyWith(color: AppColors.outOfStock),
       );
     }
-    if (product.stock < 10) {
+    if (product.isLowStock) {
       return Text(
         'Only ${product.stock} left',
         style: style?.copyWith(color: AppColors.lowStock),
@@ -574,6 +609,40 @@ class _DescriptionBlock extends StatefulWidget {
 
 class _DescriptionBlockState extends State<_DescriptionBlock> {
   bool _expanded = false;
+  LocalHistoryEntry? _backEntry;
+
+  @override
+  void dispose() {
+    final LocalHistoryEntry? entry = _backEntry;
+    _backEntry = null;
+    entry?.remove();
+    super.dispose();
+  }
+
+  void _toggle() {
+    if (_expanded) {
+      _collapse();
+      return;
+    }
+    setState(() => _expanded = true);
+    // The back button collapses the description before leaving the page.
+    final LocalHistoryEntry entry = LocalHistoryEntry(
+      onRemove: () {
+        if (_backEntry == null) return;
+        _backEntry = null;
+        setState(() => _expanded = false);
+      },
+    );
+    _backEntry = entry;
+    ModalRoute.of(context)?.addLocalHistoryEntry(entry);
+  }
+
+  void _collapse() {
+    final LocalHistoryEntry? entry = _backEntry;
+    _backEntry = null;
+    entry?.remove();
+    setState(() => _expanded = false);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -639,7 +708,7 @@ class _DescriptionBlockState extends State<_DescriptionBlock> {
                 Padding(
                   padding: const EdgeInsets.only(top: 4),
                   child: TextButton(
-                    onPressed: () => setState(() => _expanded = !_expanded),
+                    onPressed: _toggle,
                     style: TextButton.styleFrom(
                       padding: EdgeInsets.zero,
                       minimumSize: Size.zero,
@@ -714,13 +783,18 @@ class _StarRow extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({required this.product, required this.quantity});
+  const _BottomBar({
+    required this.product,
+    required this.quantity,
+    required this.onSaved,
+  });
 
   static const double _padding = 16;
   static const double _buttonHeight = 56;
 
   final Product product;
   final int quantity;
+  final VoidCallback onSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -810,6 +884,7 @@ class _BottomBar extends StatelessWidget {
 
   void _addOrUpdate(BuildContext context, bool inCart) {
     context.read<CartCubit>().setQuantity(product, quantity);
+    onSaved();
     HapticFeedback.lightImpact();
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
     ScaffoldMessenger.of(context)

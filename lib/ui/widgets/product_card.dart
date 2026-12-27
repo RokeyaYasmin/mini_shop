@@ -7,6 +7,7 @@ import '../../core/theme/app_radius.dart';
 import '../../core/theme/app_spacing.dart';
 import '../../data/models/product.dart';
 import '../../logic/cart/cart_cubit.dart';
+import 'low_stock_tag.dart';
 import 'price_text.dart';
 import 'product_grid_shimmer.dart';
 import 'rating_view.dart';
@@ -117,6 +118,12 @@ class _ProductImage extends StatelessWidget {
                 child: _DiscountBadge(
                   percent: product.discountPercentage.round(),
                 ),
+              ),
+            if (product.isLowStock)
+              const Positioned(
+                top: AppSpacing.xs,
+                right: AppSpacing.xs,
+                child: LowStockTag(),
               ),
             if (!product.isInStock)
               Positioned.fill(
